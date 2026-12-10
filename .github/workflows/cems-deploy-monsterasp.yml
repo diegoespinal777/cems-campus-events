@@ -48,6 +48,12 @@ jobs:
           if ($expected -ne $actual) { throw "Checksum mismatch: the ZIP is not the one CI tested." }
           Expand-Archive deploy_package\cems-release.zip -DestinationPath publish -Force
           "Verified Release ZIP SHA-256: $actual" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+      - name: Test MonsterASP connectivity
+        shell: pwsh
+        run: |
+          Resolve-DnsName site116346.siteasp.net
+          Test-NetConnection site116346.siteasp.net -Port 8172
+          curl.exe -I "https://site116346.siteasp.net:8172/msdeploy.axd?site=site116346"
 
       - name: Web Deploy to MonsterASP.NET
         shell: pwsh
