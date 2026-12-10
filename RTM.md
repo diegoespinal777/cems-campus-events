@@ -95,7 +95,7 @@
 | AC | Evidence source | Status |
 | --- | --- | --- |
 | AC-001 … AC-007 | Use-case rows above + demo video | |
-| AC-008 persistence after restart/redeploy | MonsterASP MSSQL + redeploy | |
+| AC-008 persistence after restart/redeploy | Deployment #9 - Event ID 18 retained all observed data | PASSED (redeploy) |
 | AC-009 controlled failures | 400/403/404/429/500 pages | |
 | AC-010 automated tests | Local: 27/27 passed; GitHub Actions Run #8 | PASSED |
 | AC-011 NFRs | NFR table | |
@@ -131,3 +131,5 @@ Verification date: December 10, 2026.
 - Live application: https://cems-campus-events.runasp.net
 - Repository: https://github.com/diegoespinal777/cems-campus-events
 - CI/CD execution: https://github.com/diegoespinal777/cems-campus-events/actions/runs/48546556488
+
+- Automatic deployment and data persistence: https://github.com/diegoespinal777/cems-campus-events/actions/runs/48595153172
