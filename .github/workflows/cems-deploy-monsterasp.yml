@@ -30,7 +30,7 @@ jobs:
     name: Deploy tested Release ZIP
     needs: ci
     if: github.ref == 'refs/heads/main'
-    runs-on: windows-latest   # Web Deploy (msdeploy) runs on Windows
+    runs-on: windows-latest # Web Deploy (msdeploy) runs on Windows
     timeout-minutes: 20
 
     steps:
@@ -50,12 +50,23 @@ jobs:
           "Verified Release ZIP SHA-256: $actual" | Out-File $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Web Deploy to MonsterASP.NET
-        uses: rasmusbuchholdt/simply-web-deploy@2.1.0
-        with:
-          website-name: ${{ secrets.WEBSITE_NAME }}
-          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
-          server-username: ${{ secrets.SERVER_USERNAME }}
-          server-password: ${{ secrets.SERVER_PASSWORD }}
+        shell: pwsh
+        env:
+          WEBSITE_NAME: ${{ secrets.WEBSITE_NAME }}
+          SERVER_COMPUTER_NAME: ${{ secrets.SERVER_COMPUTER_NAME }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          $endpoint = "$env:SERVER_COMPUTER_NAME/msdeploy.axd?site=$env:WEBSITE_NAME"
+          $source = "-source:contentPath=$PWD\publish"
+          $destination = "-dest:contentPath=$env:WEBSITE_NAME,computerName='$endpoint',userName='$env:SERVER_USERNAME',password='$env:SERVER_PASSWORD',authType=Basic"
+
+          & $msdeploy "-verb:sync" $source $destination "-enableRule:AppOffline" "-enableRule:DoNotDeleteRule"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Web Deploy failed."
+          }
 
       - name: Smoke test the live HTTPS catalog
         shell: bash
