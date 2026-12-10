@@ -58,7 +58,7 @@ jobs:
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
         run: |
           $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
-          $endpoint = "$env:SERVER_COMPUTER_NAME/msdeploy.axd?site=$env:WEBSITE_NAME"
+          $endpoint = $env:SERVER_COMPUTER_NAME
           $source = "-source:contentPath=$PWD\publish"
           $destination = "-dest:contentPath=$env:WEBSITE_NAME,computerName='$endpoint',userName='$env:SERVER_USERNAME',password='$env:SERVER_PASSWORD',authType=Basic"
 
