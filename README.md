@@ -4,7 +4,7 @@ CEMS is a server-rendered **ASP.NET Core MVC / Razor** application with **ASP.NE
 **Entity Framework Core**, **SQL Server**, project-owned CSS (no CSS or JS framework) and an **xUnit**
 test project that runs against a real SQL Server database.
 
-**Live deployment:** https://YOUR-SITE.runasp.net  ← replace after the first deployment
+**Live deployment:** https://cems-campus-events.runasp.net
 
 ## Repository layout
 
@@ -29,8 +29,8 @@ test project that runs against a real SQL Server database.
 ## Clone, restore, build, test
 
 ```cmd
-git clone https://github.com/YOUR-USER/YOUR-REPO.git
-cd YOUR-REPO
+git clone https://github.com/diegoespinal777/cems-campus-events.git
+cd cems-campus-events
 dotnet restore Cems.slnx
 dotnet build Cems.slnx
 dotnet test tests\Cems.Tests\Cems.Tests.csproj
@@ -120,18 +120,19 @@ GitHub configuration (Settings → Secrets and variables → Actions), values fr
 | Secret | `SERVER_COMPUTER_NAME` | `https://site12345.siteasp.net:8172` |
 | Secret | `SERVER_USERNAME` | `site12345` |
 | Secret | `SERVER_PASSWORD` | Web Deploy password |
-| Variable | `SITE_URL` | `https://your-site.runasp.net` |
+| Variable | `SITE_URL` | `https://cems-campus-events.runasp.net` |
 
 Application settings live in the MonsterASP website **environment variables**, never in GitHub or in this repository:
 
 | Variable | Value |
 | --- | --- |
+| `ASPNETCORE_ENVIRONMENT` | `Production` |
 | `ConnectionStrings__DefaultConnection` | MonsterASP MSSQL connection string |
 | `Database__MigrateOnStartup` | `true` |
-| `Seed__Enabled` | `true` |
-| `Seed__SampleEvents` | `true` (demo only) |
+| `Seed__Enabled` | `false` (after initial setup) |
+| `Seed__SampleEvents` | `false` (after initial setup) |
 | `SeedAccounts__Administrator__Email` / `__Password` | demo administrator |
 | `SeedAccounts__Organizer__Email` / `__Password` | demo organizer |
 | `SeedAccounts__SecondOrganizer__Email` / `__Password` | second demo organizer |
 | `SeedAccounts__Participant__Email` / `__Password` | demo participant |
-| `Diagnostics__EnableFaultEndpoint` | `true` only while recording the bonus demo |
+| `Diagnostics__EnableFaultEndpoint` | `false` by default; enable only for the bonus demo |

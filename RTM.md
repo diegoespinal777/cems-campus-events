@@ -97,7 +97,37 @@
 | AC-001 … AC-007 | Use-case rows above + demo video | |
 | AC-008 persistence after restart/redeploy | MonsterASP MSSQL + redeploy | |
 | AC-009 controlled failures | 400/403/404/429/500 pages | |
-| AC-010 automated tests | `dotnet test` (local) + CI run | |
+| AC-010 automated tests | Local: 27/27 passed; GitHub Actions Run #8 | PASSED |
 | AC-011 NFRs | NFR table | |
-| AC-012 deployed | MonsterASP URL in README | |
-| AC-013 setup docs | `README.md` | |
+| AC-012 deployed | https://cems-campus-events.runasp.net | DEPLOYED |
+| AC-013 setup docs | `README.md` - setup instructions and live links | DOCUMENTED |
+
+## Verification and deployment evidence
+
+Verification date: December 10, 2026.
+
+| Verification | Environment | Result |
+| --- | --- | --- |
+| Automated tests | Local SQL Server | PASSED - 27/27 |
+| Administrator login | Production | PASSED |
+| Organizer login | Production | PASSED |
+| Second Organizer login | Production | PASSED |
+| Participant login | Production | PASSED |
+| Event creation and publication | Production | PASSED |
+| Event search | Production | PASSED |
+| Category filtering | Production | PASSED |
+| Pagination | Production | PASSED |
+| Participant registration | Production | PASSED |
+| Registration cancellation | Production | PASSED |
+| Capacity restoration | Production | PASSED |
+| Unauthorized administrator access | Production | PASSED - Access denied |
+| Foreign organizer edit attempt | Production | PASSED - Event not found |
+| CI/CD pipeline | GitHub Actions - Run #8 | PASSED |
+| MonsterASP deployment | Production | DEPLOYED |
+| HTTPS connection | Production | PASSED |
+
+### Evidence links
+
+- Live application: https://cems-campus-events.runasp.net
+- Repository: https://github.com/diegoespinal777/cems-campus-events
+- CI/CD execution: https://github.com/diegoespinal777/cems-campus-events/actions/runs/48546556488
