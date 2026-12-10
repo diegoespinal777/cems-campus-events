@@ -1,0 +1,20 @@
+@model CategoryDeleteViewModel
+@{
+    ViewData["Title"] = "Delete Category";
+}
+<h1>Delete Category</h1>
+@if (Model.IsInUse)
+{
+    <p class="alert alert-error" role="alert">
+        Category <strong>@Model.Name</strong> is in use by one or more events and cannot be deleted.
+    </p>
+    <p><a asp-action="Index">&larr; Back to Categories</a></p>
+}
+else
+{
+    <p class="alert alert-error" role="alert"><strong>Warning:</strong> this permanently deletes the category <strong>@Model.Name</strong>.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+        <button type="submit" class="button-danger">Delete category</button>
+        <a asp-action="Index" class="button-secondary">Keep it</a>
+    </form>
+}

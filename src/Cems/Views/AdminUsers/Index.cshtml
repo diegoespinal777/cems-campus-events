@@ -1,0 +1,47 @@
+@model IReadOnlyList<AdminUserViewModel>
+@{
+    ViewData["Title"] = "Users and Organizer access";
+}
+<h1>Users and Organizer access</h1>
+<p class="muted">Role changes take effect the next time the user signs in.</p>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <caption>Registered users</caption>
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Roles</th>
+                <th scope="col">Organizer access</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <th scope="row">@user.DisplayName</th>
+                    <td>@user.Email</td>
+                    <td>@string.Join(", ", new[] { "Participant", user.IsOrganizer ? "Organizer" : null, user.IsAdministrator ? "Administrator" : null }.Where(role => role is not null))</td>
+                    <td>
+                        @if (user.IsOrganizer)
+                        {
+                            <form asp-action="RemoveOrganizer" asp-route-id="@user.Id" method="post" class="inline-form">
+                                <button type="submit" class="button-small button-danger"
+                                        aria-label="Remove Organizer access from @user.DisplayName">Remove Organizer</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="GrantOrganizer" asp-route-id="@user.Id" method="post" class="inline-form">
+                                <button type="submit" class="button-small"
+                                        aria-label="Grant Organizer access to @user.DisplayName">Grant Organizer</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p><a asp-controller="Admin" asp-action="Index">&larr; Back to Administration</a></p>

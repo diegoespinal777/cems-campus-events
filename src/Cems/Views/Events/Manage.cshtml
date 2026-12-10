@@ -1,0 +1,76 @@
+@model ManageEventsViewModel
+@{
+    ViewData["Title"] = "My Events";
+    var culture = CultureInfo.InvariantCulture;
+}
+<div class="page-heading">
+    <h1>My Events</h1>
+    <a asp-action="Create" class="button">Create Event</a>
+</div>
+
+@if (Model.Events.Count == 0)
+{
+    <p class="empty-state">You have not created any events yet.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <caption>Events you own (Draft, Published and Cancelled)</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Starts</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Registered / Capacity</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Events)
+                {
+                    <tr>
+                        <th scope="row">
+                            @if (row.Status == EventStatus.Draft)
+                            {
+                                @row.Title
+                            }
+                            else
+                            {
+                                <a asp-action="Details" asp-route-id="@row.Id">@row.Title</a>
+                            }
+                            <div class="muted small">@row.CategoryName &middot; @row.Location</div>
+                        </th>
+                        <td>@row.StartDateTime.ToString("MMM d, yyyy h:mm tt", culture)</td>
+                        <td><span class="status status-@row.Status.ToString().ToLowerInvariant()">@row.Status</span></td>
+                        <td>@row.RegistrationCount / @row.Capacity</td>
+                        <td class="actions">
+                            <a asp-action="Registrations" asp-route-id="@row.Id">Registrations</a>
+                            @if (row.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@row.Id">Edit</a>
+                            }
+                            @if (row.CanPublish)
+                            {
+                                <form asp-action="Publish" asp-route-id="@row.Id" method="post" class="inline-form">
+                                    <button type="submit" class="button-small">Publish</button>
+                                </form>
+                            }
+                            @if (row.CanCancel)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@row.Id" method="post" class="inline-form">
+                                    <button type="submit" class="button-small button-danger"
+                                            aria-label="Cancel event @row.Title (cannot be undone)">Cancel Event</button>
+                                </form>
+                            }
+                            @if (row.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@row.Id" class="danger-link">Delete Draft</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,68 @@
+# CEMS CD: gated CI followed by Web Deploy of the SAME tested ZIP to MonsterASP.NET.
+# Required repository secrets (MonsterASP Control Panel -> Websites -> your site -> Deploy -> "Visual Studio access"):
+#   WEBSITE_NAME          e.g. site12345
+#   SERVER_COMPUTER_NAME  e.g. https://site12345.siteasp.net:8172
+#   SERVER_USERNAME       e.g. site12345
+#   SERVER_PASSWORD       the Web Deploy password
+# Required repository variable:
+#   SITE_URL              e.g. https://cems-diego.runasp.net   (no trailing slash)
+name: CEMS MonsterASP Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cems-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/cems-ci.yml
+    permissions:
+      contents: read
+
+  deploy:
+    name: Deploy tested Release ZIP
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest   # Web Deploy (msdeploy) runs on Windows
+    timeout-minutes: 20
+
+    steps:
+      - name: Download exactly the artifact produced by CI
+        uses: actions/download-artifact@v4
+        with:
+          name: cems-release-${{ github.sha }}
+          path: deploy_package
+
+      - name: Verify checksum and extract the Release ZIP
+        shell: pwsh
+        run: |
+          $expected = (Get-Content deploy_package\cems-release.sha256 -Raw).Trim().ToLowerInvariant()
+          $actual = (Get-FileHash deploy_package\cems-release.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($expected -ne $actual) { throw "Checksum mismatch: the ZIP is not the one CI tested." }
+          Expand-Archive deploy_package\cems-release.zip -DestinationPath publish -Force
+          "Verified Release ZIP SHA-256: $actual" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Web Deploy to MonsterASP.NET
+        uses: rasmusbuchholdt/simply-web-deploy@2.1.0
+        with:
+          website-name: ${{ secrets.WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
+          server-username: ${{ secrets.SERVER_USERNAME }}
+          server-password: ${{ secrets.SERVER_PASSWORD }}
+
+      - name: Smoke test the live HTTPS catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent --location \
+            --retry 8 --retry-delay 10 --retry-all-errors --max-time 60 \
+            "${{ vars.SITE_URL }}/Events" --output /dev/null
+          echo "Live deployed URL: ${{ vars.SITE_URL }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

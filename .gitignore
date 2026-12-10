@@ -1,0 +1,39 @@
+## .NET build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.zip
+*.sha256
+
+## Test output
+test-results/
+TestResults/
+*.trx
+coverage*/
+
+## IDE / OS
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
+
+## Local databases and secrets (never commit)
+*.mdf
+*.ldf
+*.ndf
+*.db
+*.sqlite
+appsettings.*.local.json
+appsettings.Production.json
+*.pubxml
+*.PublishSettings
+*.publishsettings
+.env
+secrets.json

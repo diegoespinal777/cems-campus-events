@@ -1,0 +1,48 @@
+@model EventInputModel
+
+<div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+<div class="field">
+    <label asp-for="Title"></label>
+    <input asp-for="Title" maxlength="200" />
+    <span asp-validation-for="Title" class="field-error"></span>
+</div>
+
+<div class="field">
+    <label asp-for="Description"></label>
+    <textarea asp-for="Description" rows="5" maxlength="4000"></textarea>
+    <span asp-validation-for="Description" class="field-error"></span>
+</div>
+
+<div class="field">
+    <label asp-for="CategoryId"></label>
+    <select asp-for="CategoryId" asp-items="Model.CategoryOptions">
+        <option value="">Select a Category</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="field-error"></span>
+</div>
+
+<div class="field">
+    <label asp-for="Location"></label>
+    <input asp-for="Location" maxlength="200" />
+    <span asp-validation-for="Location" class="field-error"></span>
+</div>
+
+<div class="field-row">
+    <div class="field">
+        <label asp-for="StartDateTime"></label>
+        <input asp-for="StartDateTime" type="datetime-local" />
+        <span asp-validation-for="StartDateTime" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="EndDateTime"></label>
+        <input asp-for="EndDateTime" type="datetime-local" />
+        <span asp-validation-for="EndDateTime" class="field-error"></span>
+    </div>
+</div>
+
+<div class="field">
+    <label asp-for="Capacity"></label>
+    <input asp-for="Capacity" type="number" min="1" step="1" />
+    <span asp-validation-for="Capacity" class="field-error"></span>
+</div>

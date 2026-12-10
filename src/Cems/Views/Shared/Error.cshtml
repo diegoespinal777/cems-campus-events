@@ -1,0 +1,11 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<h1>Something went wrong</h1>
+<p role="alert">We could not complete your request. Please try again later.</p>
+<p><a asp-controller="Events" asp-action="Index">Return to Events</a></p>
+@if (Model?.ShowRequestId == true)
+{
+    <p class="muted"><strong>Reference:</strong> <code>@Model.RequestId</code></p>
+}

@@ -1,0 +1,55 @@
+@model IReadOnlyList<MyRegistrationViewModel>
+@{
+    ViewData["Title"] = "My Registrations";
+    var culture = CultureInfo.InvariantCulture;
+}
+<h1>My Registrations</h1>
+
+@if (Model.Count == 0)
+{
+    <p class="empty-state">You have no current registrations. <a asp-controller="Events" asp-action="Index">Browse events</a>.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <caption>Your current event registrations</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Event</th>
+                    <th scope="col">Starts</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Registered</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <th scope="row">
+                            <a asp-controller="Events" asp-action="Details" asp-route-id="@item.EventId">@item.EventTitle</a>
+                            <div class="muted small">@item.Location</div>
+                        </th>
+                        <td>@item.StartDateTime.ToString("MMM d, yyyy h:mm tt", culture)</td>
+                        <td><span class="status status-@item.Status.ToString().ToLowerInvariant()">@item.Status</span></td>
+                        <td>@item.RegisteredAt.ToString("MMM d, yyyy h:mm tt", culture)</td>
+                        <td>
+                            @if (item.CanCancel)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@item.RegistrationId" method="post" class="inline-form">
+                                    <button type="submit" class="button-small button-danger"
+                                            aria-label="Cancel registration for @item.EventTitle">Cancel registration</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="muted">Event started</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

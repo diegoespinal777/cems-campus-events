@@ -1,0 +1,14 @@
+@model EventInputModel
+@{
+    ViewData["Title"] = "Create Event";
+}
+<h1>Create Event</h1>
+<p class="muted">New events are saved as <strong>Draft</strong>. Publish them from My Events when ready.</p>
+
+<form asp-action="Create" method="post" class="form-card" novalidate>
+    <partial name="_EventFormFields" model="Model" />
+    <div class="form-actions">
+        <button type="submit" class="button">Save Draft</button>
+        <a asp-action="Manage" class="button-secondary">Back to My Events</a>
+    </div>
+</form>

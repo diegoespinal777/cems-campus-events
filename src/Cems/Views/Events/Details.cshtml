@@ -1,0 +1,84 @@
+@model EventDetailsViewModel
+@{
+    var eventItem = Model.EventItem;
+    ViewData["Title"] = eventItem.Title;
+    var culture = CultureInfo.InvariantCulture;
+    var isCancelled = eventItem.Status == EventStatus.Cancelled;
+}
+
+<article class="event-details">
+    <h1>@eventItem.Title</h1>
+
+    @if (isCancelled)
+    {
+        <p class="alert alert-error" role="status"><strong>Cancelled.</strong> This event will not take place and is not open for registration.</p>
+    }
+
+    <dl class="details-grid">
+        <dt>Category</dt>
+        <dd>@eventItem.Category.Name</dd>
+        <dt>Location</dt>
+        <dd>@eventItem.Location</dd>
+        <dt>Starts</dt>
+        <dd><time datetime="@eventItem.StartDateTime.ToString("s", culture)">@eventItem.StartDateTime.ToString("dddd, MMMM d, yyyy h:mm tt", culture)</time></dd>
+        <dt>Ends</dt>
+        <dd><time datetime="@eventItem.EndDateTime.ToString("s", culture)">@eventItem.EndDateTime.ToString("dddd, MMMM d, yyyy h:mm tt", culture)</time></dd>
+        <dt>Organizer</dt>
+        <dd>@eventItem.Organizer.DisplayName</dd>
+        <dt>Status</dt>
+        <dd>@eventItem.Status</dd>
+        <dt>Capacity</dt>
+        <dd>@eventItem.Capacity</dd>
+        <dt>Registered</dt>
+        <dd id="registration-count">@Model.CurrentRegistrationCount</dd>
+        <dt>Places available</dt>
+        <dd id="remaining-capacity">@Model.RemainingCapacity</dd>
+    </dl>
+
+    <h2>About this event</h2>
+    <p class="description">@eventItem.Description</p>
+
+    <section class="registration-box" aria-labelledby="registration-heading">
+        <h2 id="registration-heading">Registration</h2>
+        @if (Model.IsCurrentUserRegistered)
+        {
+            <p class="alert alert-success" role="status">You are registered for this event.</p>
+            if (!Model.HasStarted)
+            {
+                <form asp-controller="Registrations" asp-action="Cancel" asp-route-id="@Model.CurrentUserRegistrationId" method="post">
+                    <input type="hidden" name="returnTo" value="@Url.Action("Details", "Events", new { id = eventItem.Id })" />
+                    <button type="submit" class="button-danger">Cancel my registration</button>
+                </form>
+            }
+        }
+        else if (Model.IsRegistrationOpen)
+        {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Registrations" asp-action="Register" method="post">
+                    <input type="hidden" name="eventId" value="@eventItem.Id" />
+                    <button type="submit" class="button">Register for this event</button>
+                </form>
+            }
+            else
+            {
+                <p><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Events", new { id = eventItem.Id })">Log in</a>
+                    to register for this event.</p>
+            }
+        }
+        else if (isCancelled)
+        {
+            <p>Registration is unavailable because this event was cancelled.</p>
+        }
+        else if (Model.HasStarted)
+        {
+            <p>Registration is closed because this event has already started.</p>
+        }
+        else
+        {
+            <p>This event is full. No places are available.</p>
+        }
+    </section>
+
+    <p><a asp-action="Index">&larr; Back to Events</a></p>
+</article>

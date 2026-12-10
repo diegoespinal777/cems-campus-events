@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CEMS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" asp-controller="Events" asp-action="Index">CEMS <span>Campus Events</span></a>
+            <nav aria-label="Primary">
+                <ul class="nav-list">
+                    <li><a asp-controller="Events" asp-action="Index">Events</a></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li><a asp-controller="Registrations" asp-action="Mine">My Registrations</a></li>
+                        if (User.IsInRole(RoleNames.Organizer))
+                        {
+                            <li><a asp-controller="Events" asp-action="Manage">My Events</a></li>
+                        }
+                        if (User.IsInRole(RoleNames.Administrator))
+                        {
+                            <li><a asp-controller="Admin" asp-action="Index">Administration</a></li>
+                        }
+                    }
+                </ul>
+            </nav>
+            <div class="account-area">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="signed-in">Signed in as <strong>@User.Identity.Name</strong></span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                        <button type="submit" class="button-link">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Log in</a>
+                    <a asp-controller="Account" asp-action="Register" class="button">Create account</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="container" tabindex="-1">
+        @if (TempData["StatusMessage"] is string statusMessage)
+        {
+            <p class="alert alert-success" role="status">@statusMessage</p>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <p class="alert alert-error" role="alert">@errorMessage</p>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            &copy; @DateTime.Now.Year Campus Events Management System &middot;
+            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

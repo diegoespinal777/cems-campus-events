@@ -1,0 +1,21 @@
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Administration";
+}
+<h1>Administration</h1>
+<ul class="admin-links">
+    <li><a asp-controller="Admin" asp-action="Events">Event oversight</a> — every Event from every Organizer, any status.</li>
+    <li><a asp-controller="AdminUsers" asp-action="Index">Users and Organizer access</a> — grant or remove the Organizer role.</li>
+    <li><a asp-controller="AdminCategories" asp-action="Index">Categories</a> — create, rename and delete unused Categories.</li>
+</ul>
+
+@if (Configuration.GetValue<bool>("Diagnostics:EnableFaultEndpoint"))
+{
+    <section class="form-card" aria-labelledby="diagnostics-heading">
+        <h2 id="diagnostics-heading">Diagnostics</h2>
+        <p class="muted">Triggers a controlled server fault to demonstrate the safe error page. Enabled by configuration only.</p>
+        <form asp-controller="Home" asp-action="TriggerFault" method="post">
+            <button type="submit" class="button-danger">Trigger a test fault</button>
+        </form>
+    </section>
+}

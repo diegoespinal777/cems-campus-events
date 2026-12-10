@@ -1,0 +1,20 @@
+@model Event
+@{
+    ViewData["Title"] = "Delete Draft Event";
+}
+<h1>Delete Draft Event</h1>
+<p class="alert alert-error" role="alert"><strong>Warning:</strong> this permanently deletes the Draft event. This cannot be undone.</p>
+
+<dl class="details-grid">
+    <dt>Title</dt>
+    <dd>@Model.Title</dd>
+    <dt>Category</dt>
+    <dd>@Model.Category.Name</dd>
+    <dt>Starts</dt>
+    <dd>@Model.StartDateTime.ToString("ddd, MMM d, yyyy h:mm tt", CultureInfo.InvariantCulture)</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+    <button type="submit" class="button-danger">Permanently delete this Draft</button>
+    <a asp-action="Manage" class="button-secondary">Keep it</a>
+</form>

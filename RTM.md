@@ -1,0 +1,103 @@
+# CEMS — Requirements Traceability Matrix (SRS v1.4.0)
+
+**Status legend:** `IMPLEMENTED` = code exists · `TESTED (auto)` = automated test authored in `tests/Cems.Tests`
+· `PASSED` = test executed and passed (record date/environment) · `MANUAL` = browser observation · `DEPLOYED` = observed on the live URL.
+
+> Fill the **Evidence** column with the date, environment (Local / CI run # / MonsterASP URL) and result after you run the
+> tests and record the demo. An authored test that has not been executed is **not** a passing result (AC-010).
+
+## Use cases
+
+| Use case | Implementation | Verification | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| UC-001 Browse/search/filter/page/details | `EventsController.Index/Details`, `EventSearchViewModel`, `Views/Events/Index.cshtml`, `Details.cshtml` | `EventsHttpTests.*` + manual paging check | IMPLEMENTED · TESTED (auto) | |
+| UC-002 Account, login, logout | `AccountController`, Identity in `Program.cs`, `Views/Account/*` | `AuthorizationHttpTests.Register_Login_Logout_Flow_Works`, `Anonymous_ProtectedPage_RedirectsToLoginWithReturnUrl` | IMPLEMENTED · TESTED (auto) | |
+| UC-003 Register for an Event | `RegistrationsController.Register`, `RegistrationService.TryRegisterAsync`, `EventWriteLock` | `RegistrationServiceTests.*`, `AuthorizationHttpTests.Participant_RegistersThroughHttp_DuplicateIsRefused` | IMPLEMENTED · TESTED (auto) | |
+| UC-004 Review/cancel own registrations | `RegistrationsController.Mine/Cancel`, `RegistrationService.CancelAsync` | `Cancel_OwnRegistration_ReleasesCapacityForAnotherParticipant`, `Cancel_AnotherParticipantsRegistration_IsNotFoundAndNothingChanges` | IMPLEMENTED · TESTED (auto) | |
+| UC-005 Manage owned Events | `EventsController.Manage/Create/Edit/Publish/Cancel/Delete` | `Organizer_CreatePublishCancel_OwnedEvent`, `ForeignOrganizer_GetsNotFound_...` | IMPLEMENTED · TESTED (auto) | |
+| UC-006 Registrations of owned Event | `EventsController.Registrations`, `OrganizerRegistrationViewModel` | `ForeignOrganizer_GetsNotFound_...` (foreign → 404) + manual | IMPLEMENTED · TESTED (auto) | |
+| UC-007 Categories and Organizer access | `AdminCategoriesController`, `AdminUsersController` | `Administrator_CanGrantOrganizer_AndManageCategories`, `Category_NamesAreUniqueIgnoringCase` | IMPLEMENTED · TESTED (auto) | |
+| UC-008 Administrative Event oversight | `AdminController.Events/CancelEvent`, `AdminEventsViewModel` | `Participant_CannotUseOrganizerOrAdministratorPages` + manual 10/25/50 paging | IMPLEMENTED · TESTED (auto) | |
+
+## Functional requirements
+
+| Requirement | Implementation | Verification | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| FR-ACC-001 Account registration | `AccountController.Register` | `Register_Login_Logout_Flow_Works` | IMPLEMENTED · TESTED (auto) | |
+| FR-ACC-002 Unique identity | `RequireUniqueEmail`, Identity unique index | `Register_Login_Logout_Flow_Works` (duplicate email) | IMPLEMENTED · TESTED (auto) | |
+| FR-ACC-003 Login | `SignInManager.PasswordSignInAsync` | `TestHost.SignInAsync` (all HTTP tests) | IMPLEMENTED · TESTED (auto) | |
+| FR-ACC-004 Generic invalid login | "Invalid login attempt." | `Register_Login_Logout_Flow_Works` | IMPLEMENTED · TESTED (auto) | |
+| FR-ACC-005 Logout | `AccountController.Logout` (POST + anti-forgery) | `Register_Login_Logout_Flow_Works` | IMPLEMENTED · TESTED (auto) | |
+| FR-ACC-006 Protected operations | `[Authorize]` / `[Authorize(Roles)]` | `Anonymous_ProtectedPage_...`, `Participant_CannotUse...` | IMPLEMENTED · TESTED (auto) | |
+| FR-ACC-007 Return URL | `ReturnUrl` + `Url.IsLocalUrl` | `Anonymous_ProtectedPage_RedirectsToLoginWithReturnUrl` | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-001 Browse upcoming | `EventsController.Index` predicate Published && Start > now | `Catalog_ShowsOnlyPublishedUpcomingEvents_InChronologicalOrder` | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-002 Chronological order | `OrderBy(Start).ThenBy(Id)` | same test | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-003 Details page | `EventsController.Details` | `Details_DraftIs404_CancelledIsVisibleAndMarked` | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-004 Detail information | `Views/Events/Details.cshtml` | manual | IMPLEMENTED | |
+| FR-SRH-005 Search title/location | `Title.Contains || Location.Contains` | `Catalog_SearchAndPaging_RetainCriteriaAndNormalizePage` | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-006 Category filter | `categoryId` predicate | manual | IMPLEMENTED | |
+| FR-SRH-007 No results message | `Index.cshtml` empty state | `Catalog_NoMatches_ShowsClearMessage` | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-008 Cancelled visibility | Details allows Published/Cancelled; banner | `Details_DraftIs404_CancelledIsVisibleAndMarked` | IMPLEMENTED · TESTED (auto) | |
+| FR-SRH-009 Pagination | `NormalizePage`, `CountAsync`, `Skip/Take`, 10/25/50, HTTP 400 | `Catalog_SearchAndPaging_...`, `Catalog_InvalidPageSize_Returns400` | IMPLEMENTED · TESTED (auto) | |
+| FR-EVT-001/002/003 Create Draft | `EventsController.Create`, `EventInputModel` | `Organizer_CreatePublishCancel_OwnedEvent` | IMPLEMENTED · TESTED (auto) | |
+| FR-EVT-004 Validation | Data annotations + `IValidatableObject` + Category check + DB check constraints | `Organizer_CreatePublishCancel_OwnedEvent` (end before start) | IMPLEMENTED · TESTED (auto) | |
+| FR-EVT-005 Organizer list | `EventsController.Manage` | manual | IMPLEMENTED | |
+| FR-EVT-006 Edit owned | `EventsController.Edit` (lock + owner + eligibility) | manual | IMPLEMENTED | |
+| FR-EVT-007/008 Publish | `EventsController.Publish` | `Organizer_CreatePublishCancel_OwnedEvent` | IMPLEMENTED · TESTED (auto) | |
+| FR-EVT-009/010 Cancel owned | `EventsController.Cancel` (row preserved) | `Organizer_CreatePublishCancel_OwnedEvent` | IMPLEMENTED · TESTED (auto) | |
+| FR-EVT-011 Delete Draft | `EventsController.Delete` GET confirm + POST | manual | IMPLEMENTED | |
+| FR-REG-001/002 Register + confirmation | `RegistrationService.TryRegisterAsync`, TempData message | `Register_PublishedFutureEventWithSpace_CreatesOneRegistration` | IMPLEMENTED · TESTED (auto) | |
+| FR-REG-003 No duplicates | App check + unique index `(UserId, EventId)` | `Register_Twice_...`, `Database_UniqueIndex_RejectsDuplicateRegistrationRow` | IMPLEMENTED · TESTED (auto) | |
+| FR-REG-004 Capacity | Count under `UPDLOCK, HOLDLOCK` | `Register_WhenFull_IsRefused`, `ConcurrentRequests_ForLastSeat_OnlyOneSucceeds` | IMPLEMENTED · TESTED (auto) | |
+| FR-REG-005 Eligibility | Published && Start > now | `Register_IneligibleEvent_IsUnavailable` (Draft, Cancelled, past, exact start) | IMPLEMENTED · TESTED (auto) | |
+| FR-REG-006 My registrations | `RegistrationsController.Mine` | `Register_Login_Logout_Flow_Works` (page access) + manual | IMPLEMENTED | |
+| FR-REG-007/008 Cancel + release | `RegistrationService.CancelAsync` | `Cancel_OwnRegistration_ReleasesCapacityForAnotherParticipant` | IMPLEMENTED · TESTED (auto) | |
+| FR-REG-009/010 Organizer registration list/count | `EventsController.Registrations` | manual | IMPLEMENTED | |
+| FR-ADM-001 Admin access | `[Authorize(Roles = Administrator)]` | `Participant_CannotUseOrganizerOrAdministratorPages` | IMPLEMENTED · TESTED (auto) | |
+| FR-ADM-002 Organizer access | `AdminUsersController.GrantOrganizer/RemoveOrganizer` | `Administrator_CanGrantOrganizer_AndManageCategories` | IMPLEMENTED · TESTED (auto) | |
+| FR-ADM-003 Oversight list | `AdminController.Events` (all owners/statuses, 10/25/50, 400 on invalid size) | manual | IMPLEMENTED | |
+| FR-ADM-004 Cancel any eligible | `AdminController.CancelEvent` | manual | IMPLEMENTED | |
+| FR-ADM-005/006/007 Categories | `AdminCategoriesController` + CI collation unique index + FK Restrict | `Administrator_CanGrantOrganizer_AndManageCategories`, `Category_NamesAreUniqueIgnoringCase` | IMPLEMENTED · TESTED (auto) | |
+
+## Business rules
+
+| Rule | Where enforced | Verification | Status |
+| --- | --- | --- | --- |
+| BR-AUT-001..004 | `[Authorize]`, owner predicate in queries, server checks on every POST | `AuthorizationHttpTests` | IMPLEMENTED · TESTED (auto) |
+| BR-EVT-001 start < end | `EventInputModel.Validate` + `CK_Events_StartBeforeEnd` | `Organizer_CreatePublishCancel_OwnedEvent` | IMPLEMENTED · TESTED (auto) |
+| BR-EVT-002 publish only future | `EventsController.Publish` | manual | IMPLEMENTED |
+| BR-EVT-003 capacity > 0 | `[Range]` + `CK_Events_CapacityPositive` | manual | IMPLEMENTED |
+| BR-EVT-004 existing Category | `ValidateCategoryAsync` + FK | manual | IMPLEMENTED |
+| BR-EVT-005 public = Published upcoming | Index predicate | `Catalog_ShowsOnlyPublished...` | IMPLEMENTED · TESTED (auto) |
+| BR-EVT-006/007/010 cancel rules | `Cancel`, `CancelEvent`, `IsEditable` | `Organizer_CreatePublishCancel_OwnedEvent` | IMPLEMENTED · TESTED (auto) |
+| BR-EVT-008 delete Draft without registrations | `DeleteConfirmed` | manual | IMPLEMENTED |
+| BR-EVT-009 capacity ≥ registrations | `Edit` POST (locked count) | manual | IMPLEMENTED |
+| BR-REG-001..006 | `RegistrationService` | `RegistrationServiceTests` | IMPLEMENTED · TESTED (auto) |
+| BR-CAT-001/002 | CI collation unique index; FK Restrict + in-use check | `Category_NamesAreUniqueIgnoringCase` | IMPLEMENTED · TESTED (auto) |
+
+## Non-functional requirements
+
+| Requirement | Implementation | Status |
+| --- | --- | --- |
+| NFR-SEC-001 server authorization | Role attributes + owner predicates | IMPLEMENTED · TESTED (auto) |
+| NFR-SEC-002 hashed passwords | ASP.NET Core Identity | IMPLEMENTED |
+| NFR-SEC-003 CSRF | `AutoValidateAntiforgeryTokenAttribute` | IMPLEMENTED · TESTED (auto) `Post_WithoutAntiforgeryToken_IsRejected` |
+| NFR-SEC-004 no secrets in Git | user secrets / App Service settings, `.gitignore` | IMPLEMENTED |
+| NFR-SEC-005 safe errors | `UseExceptionHandler`, generic `Error.cshtml` | IMPLEMENTED · MANUAL (bonus demo) |
+| NFR-PER-001/002 bounded queries | `CountAsync` + `Skip/Take` in SQL, index on (Status, StartDateTime) | IMPLEMENTED |
+| NFR-USA-001..004 | Role-aware nav, preserved form values, confirmation pages, TempData feedback | IMPLEMENTED · MANUAL |
+| NFR-ACC-001..003 | `<label for>`, keyboard links, headings, `aria-current`, skip link | IMPLEMENTED · MANUAL |
+| NFR-REL-001..003 | Transactions, row locks, unique index | IMPLEMENTED · TESTED (auto) |
+| NFR-COM-001/002 | Plain HTML/CSS, responsive layout | MANUAL (Chrome + Edge) |
+
+## Acceptance criteria
+
+| AC | Evidence source | Status |
+| --- | --- | --- |
+| AC-001 … AC-007 | Use-case rows above + demo video | |
+| AC-008 persistence after restart/redeploy | MonsterASP MSSQL + redeploy | |
+| AC-009 controlled failures | 400/403/404/429/500 pages | |
+| AC-010 automated tests | `dotnet test` (local) + CI run | |
+| AC-011 NFRs | NFR table | |
+| AC-012 deployed | MonsterASP URL in README | |
+| AC-013 setup docs | `README.md` | |

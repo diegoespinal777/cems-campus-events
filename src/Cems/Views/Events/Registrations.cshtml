@@ -1,0 +1,58 @@
+@model OrganizerRegistrationViewModel
+@{
+    ViewData["Title"] = "Registrations";
+    var culture = CultureInfo.InvariantCulture;
+}
+<h1>Registrations: @Model.EventTitle</h1>
+@if (!Model.IsOwner)
+{
+    <p class="muted">Read-only view through the Organizer + Administrator exception (you do not own this event).</p>
+}
+
+<dl class="stat-row">
+    <div><dt>Status</dt><dd>@Model.Status</dd></div>
+    <div><dt>Capacity</dt><dd>@Model.Capacity</dd></div>
+    <div><dt>Registered</dt><dd id="registration-count">@Model.CurrentRegistrationCount</dd></div>
+    <div><dt>Remaining</dt><dd id="remaining-capacity">@Model.RemainingCapacity</dd></div>
+</dl>
+
+@if (Model.Participants.Count == 0)
+{
+    <p class="empty-state">No participants are registered yet.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <caption>Current participants</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Registered at</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var participant in Model.Participants)
+                {
+                    <tr>
+                        <td>@participant.DisplayName</td>
+                        <td>@participant.Email</td>
+                        <td>@participant.RegisteredAt.ToString("MMM d, yyyy h:mm tt", culture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<p>
+    @if (Model.IsOwner)
+    {
+        <a asp-action="Manage">&larr; Back to My Events</a>
+    }
+    else
+    {
+        <a asp-controller="Admin" asp-action="Events">&larr; Back to Event oversight</a>
+    }
+</p>
