@@ -96,9 +96,9 @@
 | --- | --- | --- |
 | AC-001 … AC-007 | Use-case rows above + demo video | |
 | AC-008 persistence after restart/redeploy | Deployment #9 - Event ID 18 retained all observed data | PASSED (redeploy) |
-| AC-009 controlled failures | 400/403/404/429/500 pages | |
+| AC-009 controlled failures | 400/403/404/429/500 verified in production using Chrome DevTools | PASSED |
 | AC-010 automated tests | Local: 27/27 passed; GitHub Actions Run #8 | PASSED |
-| AC-011 NFRs | NFR table | |
+| AC-011 NFRs | Automated tests and manual production verification; see NFR table | VERIFIED (partial) |
 | AC-012 deployed | https://cems-campus-events.runasp.net | DEPLOYED |
 | AC-013 setup docs | `README.md` - setup instructions and live links | DOCUMENTED |
 
@@ -133,3 +133,61 @@ Verification date: December 10, 2026.
 - CI/CD execution: https://github.com/diegoespinal777/cems-campus-events/actions/runs/48546556488
 
 - Automatic deployment and data persistence: https://github.com/diegoespinal777/cems-campus-events/actions/runs/48595153172
+
+
+## Additional production verification
+
+Verification date: December 10, 2026.
+Environment: MonsterASP - Production.
+
+| Verification | Result |
+| --- | --- |
+| Organizer event editing | PASSED |
+| Draft event deletion | PASSED - Draft Deletion Test |
+| Organizer event cancellation | PASSED - Intro to Git and GitHub |
+| Category deletion | PASSED - Engineering and Innovation |
+| Grant Organizer role | PASSED |
+| Remove Organizer role | PASSED |
+| Role changes after signing in again | PASSED |
+| Revoked Organizer access | PASSED - Access denied |
+| Administrative event oversight | PASSED |
+| Administrative event cancellation | PASSED - Poetry Open Mic |
+| Administrative pagination (10 and 25) | PASSED |
+| Invalid page size | PASSED - HTTP 400 |
+| Unauthorized administrative access | PASSED - HTTP 403 |
+| Login rate limiting | PASSED - HTTP 429 |
+| Simulated unexpected exception | PASSED - HTTP 500 |
+| Generic error message and correlation ID | PASSED |
+| No stack trace exposed on error page | PASSED |
+| Diagnostic fault endpoint disabled after testing | CONFIRMED |
+| Last available seat registration | PASSED |
+| Second participant rejected when full | PASSED |
+| Capacity restored after cancellation | PASSED |
+| Second participant registered after capacity release | PASSED |
+| Capacity test cleanup | COMPLETED - user confirmed cancellation |
+
+### Capacity verification
+
+Event ID 5 - Last Seat Workshop.
+
+Two independent browser sessions attempted to register
+for an event with a capacity of one. The first participant
+registered successfully and the second was rejected.
+After cancellation, the second participant registered
+successfully. Capacity was not exceeded.
+
+This was a manual browser test. Strictly simultaneous
+request execution was not independently verified.
+
+### Additional deployment evidence
+
+- GitHub Actions Run #10:
+  https://github.com/diegoespinal777/cems-campus-events/actions/runs/48597468667
+- Automatic CI/CD deployment: PASSED.
+- Production diagnostic fault endpoint restored to false.
+
+- HTTP 404: Nonexistent event ID 999999 returned a controlled Not Found page. Verified using Chrome DevTools Network. PASSED.
+
+- Browser compatibility: Chrome and Edge verified. PASSED.
+- Responsive layout: 400px viewport verified. PASSED.
+- Accessibility: semantic HTML and keyboard skip link verified. PASSED.
